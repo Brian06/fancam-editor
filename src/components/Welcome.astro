@@ -1,0 +1,20 @@
+---
+import { Moon, Sun, Upload } from '@lucide/astro';
+import { arena } from '../lib/arena';
+import Brand from './Brand.astro';
+---
+<main class="welcome" data-welcome>
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Illustration of a concert seen from the crowd, with a sea of lightsticks and a sample watermark, @youraccount, on the big screen" set:html={arena()} />
+  <div class="bar"><Brand /><button type="button" class="btn btn-icon on-art" data-theme aria-label="Switch between light and dark"><Moon size={20} class="only-light" aria-hidden="true" /><Sun size={20} class="only-dark" aria-hidden="true" /></button></div>
+  <div class="sheet">
+    <h2>Your fancam, ready to post</h2>
+    <p>Add your name to a concert video and get the right files for Instagram, YouTube and TikTok.</p>
+    <label class="drop">
+      <input type="file" class="hit" accept="video/*,.mov,.mp4,.m4v" data-file aria-label="Choose a video" />
+      <span class="btn btn-main"><Upload size={22} aria-hidden="true" /><span data-choose>Choose a video</span></span>
+      <span>or drop it anywhere on this page</span>
+    </label>
+    <p class="problem" role="alert" data-problem hidden></p>
+    <p class="private">Your video stays on this device. Nothing is uploaded.</p>
+  </div>
+</main>

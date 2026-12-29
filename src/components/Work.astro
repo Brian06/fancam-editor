@@ -1,0 +1,104 @@
+---
+import { LIMITS } from '../lib/captions';
+import { ArrowRight, FolderOpen, Moon, Pause, Play, Sun, TriangleAlert, Volume2, VolumeX } from '@lucide/astro';
+import Brand from './Brand.astro';
+const looks = [['shadow', 'Shadow'], ['outline', 'Outline'], ['sticker', 'Sticker'], ['tape', 'Tape']];
+const colors = [['#ffffff', 'White'], ['#ffc4de', 'Blush'], ['#b9c8ff', 'Sky'], ['#ffe66b', 'Yellow']];
+const fonts = [['figtree', 'Figtree Variable', 'Clean'], ['unbounded', 'Unbounded Variable', 'Wide'], ['caveat', 'Caveat Variable', 'Script']];
+const spots = [['Top left', .05, .2], ['Top center', .5, .2], ['Top right', .95, .2], ['Middle left', .05, .5], ['Middle', .5, .5], ['Middle right', .95, .5], ['Bottom left', .05, .75], ['Bottom center', .5, .75], ['Bottom right', .95, .75]] as const;
+const ghosts = { instagram: [[84, 48, 13, 36], [3, 83, 78, 14]], youtube: [[83, 40, 14, 44], [3, 80, 76, 16]], tiktok: [[85, 36, 12, 46], [3, 78, 78, 18]] };
+const apps = [['social', 'Instagram and TikTok'], ['youtube', 'YouTube']];
+const box = ([l, t, w, h]: number[]) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%`;
+---
+<main class="work" data-work hidden>
+  <div class="bar"><Brand /><div>
+    <label class="btn relative"><FolderOpen size={20} aria-hidden="true" /><span class="max-[480px]:sr-only">Change video</span><input type="file" class="hit" accept="video/*,.mov,.mp4,.m4v" data-file aria-label="Change video" /></label>
+    <button type="button" class="btn btn-icon" data-theme aria-label="Switch between light and dark"><Moon size={20} class="only-light" aria-hidden="true" /><Sun size={20} class="only-dark" aria-hidden="true" /></button>
+  </div></div>
+  <section class="stage" aria-label="Preview">
+    <div class="fit"><div class="video" data-frame>
+      <video data-video playsinline preload="auto" aria-label="Your video"></video>
+      <canvas data-overlay aria-hidden="true"></canvas>
+      {Object.entries(ghosts).map(([id, [col, cap]]) => <div class="ghost" data-ghost={id} hidden aria-hidden="true"><div class="col" style={box(col!)}><i></i><i></i><i></i><i></i></div><div class="cap" style={box(cap!)}><i></i><i></i><i></i></div></div>)}
+      <i class="guide guide-x" data-guide-x></i><i class="guide guide-y" data-guide-y></i>
+      <button type="button" class="grab" data-grab aria-label="Watermark. Drag it, or use the arrow keys to move it."></button>
+    </div></div>
+    <div class="side">
+      <div class="transport">
+        <button type="button" class="round" data-play aria-label="Play" aria-pressed="false"><Play size={20} class="main" fill="currentColor" aria-hidden="true" /><Pause size={20} class="alt" fill="currentColor" aria-hidden="true" /></button>
+        <p><strong data-time>0:00</strong> <span data-total></span></p>
+        <button type="button" class="round plain" data-mute aria-label="Mute" aria-pressed="false"><Volume2 size={20} class="main" aria-hidden="true" /><VolumeX size={20} class="alt" aria-hidden="true" /></button>
+        <input type="range" class="slide" data-seek min="0" max="1" step="0.01" value="0" aria-label="Position in the video" style="--v:0;--min:0;--max:1" />
+      </div>
+      <div class="set" data-set role="group" aria-label="Parts"></div>
+      <p class="facts" data-facts></p>
+    </div>
+  </section>
+  <section class="panel" aria-label="Editing">
+    <nav class="steps" aria-label="Steps">{['Style', 'Export', 'Captions'].map((s, i) => <button type="button" class="step" data-go={s.toLowerCase()}><b>{i + 1}</b>{s}</button>)}</nav>
+    <div class="scroll" data-scroll>
+      <div class="warn" data-warn></div>
+      <template data-warn-icon><TriangleAlert size={22} aria-hidden="true" /></template>
+      <div data-panel="style">
+        <h2 class="max-sm:sr-only">Sign your video</h2>
+        <div class="tools" role="group" aria-label="Watermark tools">{[['name', 'Name'], ['look', 'Look'], ['color', 'Color'], ['size', 'Size'], ['place', 'Place']].map(([id, t], i) => <button type="button" data-tool={id} aria-pressed={i === 1 ? "true" : "false"}>{t}</button>)}</div>
+        <div class="style">
+          <div class="tool wide" data-tool-panel="name"><label class="label" for="name">Account name</label><input id="name" type="text" class="text name" data-set-name autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" /></div>
+          <fieldset class="tool wide on" data-tool-panel="look"><legend class="label max-sm:sr-only">Look</legend>
+            <div class="looks">{looks.map(([id, t]) => <label class="look"><input type="radio" class="hit" name="look" value={id} /><canvas data-look={id} aria-hidden="true"></canvas><span>{t}</span></label>)}</div></fieldset>
+          <div class="tool" data-tool-panel="color"><fieldset><legend class="label">Color</legend>
+            <div class="colors">{colors.map(([hex, t]) => <label class="dot" style={`--c:${hex}`}><input type="radio" class="hit" name="color" value={hex} aria-label={t} /><i></i></label>)}
+              <label class="dot custom"><input type="color" class="hit" data-custom aria-label="Pick any color" /><i></i></label></div></fieldset></div>
+          <fieldset class="tool" data-tool-panel="color"><legend class="label">Font</legend>
+            <div class="seg fonts">{fonts.map(([id, family, t]) => <label style={`font-family:'${family}'`}><input type="radio" class="hit" name="font" value={id} />{t}</label>)}</div></fieldset>
+          <div class="tool" data-tool-panel="size"><label class="label" for="size">Size <span data-out="size"></span></label><input id="size" type="range" class="slide" data-range="size" min="3" max="12" step="0.5" /></div>
+          <div class="tool" data-tool-panel="size"><label class="label" for="opacity">Opacity <span data-out="opacity"></span></label><input id="opacity" type="range" class="slide" data-range="opacity" min="20" max="100" step="5" /></div>
+          <div class="tool wide" data-tool-panel="place"><div class="place">
+            <div><p class="label">Place</p><div class="spots" role="group" aria-label="Watermark place">{spots.map(([t, x, y]) => <button type="button" data-spot={`${x},${y}`} aria-label={t}><i></i></button>)}</div></div>
+            <fieldset><legend class="label">Check it against an app</legend>
+              <div class="seg apps">{[['', 'None'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']].map(([id, t], i) => <label><input type="radio" class="hit" name="ghost" value={id} checked={!i} />{t}</label>)}</div></fieldset>
+          </div></div>
+        </div>
+      </div>
+      <div data-panel="export" hidden>
+        <h2>Get your files</h2>
+        <fieldset class="cut" data-long hidden><legend class="label" data-long-text></legend>
+          <label class="pick"><input type="radio" class="hit" name="cut" value="end" /><strong>Cut the end</strong><span data-keeps="end"></span></label>
+          <label class="pick"><input type="radio" class="hit" name="cut" value="beginning" /><strong>Cut the beginning</strong><span data-keeps="beginning"></span></label></fieldset>
+        {apps.map(([id, name]) => (
+          <section class="out" aria-label={name}><header><h3>{name}</h3><span class="why" data-spec={id}></span></header>
+            <div class="seg both" role="group" aria-label={`${name} versions`}><label><input type="checkbox" class="hit" data-version={`${id}-mark`} /><i></i>With watermark</label><label><input type="checkbox" class="hit" data-version={`${id}-plain`} /><i></i>No watermark</label></div>
+            {id === 'youtube' && <div class="seg" role="group" aria-label="How to split the video"><label><input type="radio" class="hit" name="split" value="fixed" />59 s parts</label><label><input type="radio" class="hit" name="split" value="equal" />Equal parts</label><label><input type="radio" class="hit" name="split" value="full" />Full video</label></div>}
+            <div data-files={id}></div>
+            {id === 'youtube' && <Fragment><div data-label-row><p class="label">Part number on the video</p><div class="seg" role="group" aria-label="Part number on the video"><label><input type="radio" class="hit" name="label" value="off" />Off</label><label><input type="radio" class="hit" name="label" value="Part" />Part 1/5</label><label><input type="radio" class="hit" name="label" value="Parte" /><span lang="es">Parte 1/5</span></label></div></div>
+            <p class="why">Shorts over a minute are blocked if they get a Content ID claim. Shorter parts can still get one.</p></Fragment>}
+          </section>))}
+        <p class="folder" data-folder-row hidden><span>Saving to <strong data-folder></strong></span><button type="button" class="btn" data-folder-change>Change</button></p>
+      </div>
+      <div data-panel="captions" hidden>
+        <h2>Tell us about it</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label><span class="label">Artist</span><input type="text" class="text" data-fact="artist" maxlength={LIMITS.artist} autocomplete="off" /></label>
+          <label><span class="label">Song</span><input type="text" class="text" data-fact="song" maxlength={LIMITS.song} autocomplete="off" /></label>
+          <label class="sm:col-span-2"><span class="label">Event, place and date</span><input type="text" class="text" data-fact="event" maxlength={LIMITS.event} autocomplete="off" /></label>
+          <label class="sm:col-span-2"><span class="label">Anything else</span><textarea class="text" rows="2" data-fact="notes" maxlength={LIMITS.notes}></textarea></label>
+          <fieldset class="sm:col-span-2"><legend class="label">Write in</legend><div class="seg">{[['es', 'Spanish'], ['en', 'English'], ['both', 'Both']].map(([id, t]) => <label><input type="radio" class="hit" name="captionLanguage" value={id} />{t}</label>)}</div></fieldset>
+        </div>
+        <div data-human></div>
+        <p class="why mt-4">Only this text goes to Google Gemini, which may use it to improve its products. Cloudflare checks that you're not a bot. Your video stays here.</p>
+        <div class="results" data-results></div>
+        <template data-caption-card>
+          <section class="out"><header><h3></h3><span class="why">Check names and dates before you post</span></header>
+            <div class="cap-field"><label><span class="label">Title <span data-count></span></span><textarea class="text one-line" rows="1" data-caption="title"></textarea></label><button type="button" class="btn" data-copy="title" aria-label="Copy title">Copy</button></div>
+            <div class="cap-field"><label><span class="label">Description</span><textarea class="text" rows="4" data-caption="description"></textarea></label><button type="button" class="btn" data-copy="description" aria-label="Copy description">Copy</button></div>
+            <div class="cap-field"><label><span class="label">Hashtags</span><textarea class="text" rows="2" data-caption="hashtags"></textarea></label><button type="button" class="btn" data-copy="hashtags" aria-label="Copy hashtags">Copy</button></div>
+            <button type="button" class="btn" data-copy="all">Copy description and hashtags</button>
+            <div data-parts hidden><p class="group">Titles for your YouTube parts</p><ul class="part-titles" data-part-list></ul></div>
+          </section>
+        </template>
+      </div>
+    </div>
+    <div class="foot"><p data-soon role="status" hidden></p><button type="button" class="btn btn-main w-full" data-next><span data-next-text></span><ArrowRight size={22} aria-hidden="true" /></button></div>
+  </section>
+</main>
+<p class="sr-only" aria-live="polite" data-live></p>

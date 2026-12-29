@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Welcome from '../components/Welcome.astro';
+import Work from '../components/Work.astro';
+import '../styles/editor.css';
+---
+<Layout title="Fancam editor">
+  <div class="app" data-app><Welcome /><Work /></div>
+</Layout>
+<style is:global>
+  .only-dark { display: none; }
+  @media (prefers-color-scheme: dark) { .only-dark { display: block; } .only-light { display: none; } }
+  :root:has(meta[name='color-scheme'][content='dark']) { .only-dark { display: block; } .only-light { display: none; } }
+  :root:has(meta[name='color-scheme'][content='light']) { .only-dark { display: none; } .only-light { display: block; } }
+</style>
+<script>import '../scripts/editor';</script>
