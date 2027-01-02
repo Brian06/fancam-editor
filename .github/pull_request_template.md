@@ -13,11 +13,23 @@
 ## Changelog
 
 <!--
-This list goes into CHANGELOG.md when the PR is merged. Write it for the people who use the project:
-- Added ...
-- Changed ...
-- Fixed ...
-Write "None" if they won't notice anything. If it's empty, the PR title is used.
+These lists go into CHANGELOG.md when the PR is merged. Write them for the people who use the project.
+Sections you leave empty are skipped, and the link to this PR is added for you.
+If people won't notice any change, replace the sections with "- None".
 -->
 
--
+### New Features:
+
+- 🚀 
+
+### Improvements:
+
+- ✨ 
+
+### Bug Fixes:
+
+- 🐛 
+
+### Important Links:
+
+- 

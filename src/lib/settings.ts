@@ -12,7 +12,7 @@ export interface Settings extends WatermarkStyle {
   captionLanguage: CaptionLanguage;
 }
 export const DEFAULTS: Settings = {
-  name: '@costaricaonce', look: 'outline', font: 'figtree', color: '#a855f7', size: 0.035, opacity: 0.5, align: 0.5, x: 0.5, y: 0.75,
+  name: '@costaricaonce', look: 'outline', font: 'figtree', color: '#b9c8ff', size: 0.035, opacity: 0.5, align: 0.5, x: 0.5, y: 0.75,
   split: 'fixed', cut: 'end', label: 'off', versions: ['social-mark', 'youtube-mark'], captionLanguage: 'en',
 };
 const KEY = 'fancam-settings';

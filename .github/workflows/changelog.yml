@@ -44,13 +44,26 @@ jobs:
 
             const body = (pr.body ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '');
             const section = body.split(/^## +/m).find((part) => /^changelog *$/im.test(part.split('\n')[0])) ?? '';
-            const written = section.split('\n').slice(1).map((l) => l.trimEnd()).filter((l) => /[^\s*-]/.test(l));
-            if (/^[-*\s]*(none|n\/a)\.?$/i.test(written[0] ?? '')) return core.info('Nothing to add.');
-            // Only lists and subheadings, so signatures and other text at the end stay out
-            const lines = written.filter((l) => /^(\s*[-*] |\s{2,}\S|### )/.test(l));
-            const notes = lines.some((l) => !l.startsWith('#')) ? lines.join('\n') : `- ${pr.title}`;
-            const link = `[#${pr.number}](${pr.html_url})`;
-            const entry = `## ${pr.merged_at.slice(0, 10)}: ${pr.title} (${link})\n\n${notes}\n`;
+            // Only lists and subheadings count, so signatures and other text at the end stay out
+            const hasText = (l) => /[\p{L}\p{N}]/u.test(l), isNone = (l) => /^[^\p{L}\p{N}]*(none|n\/a)\.?$/iu.test(l);
+            const groups = [{ title: '', items: [] }];
+            for (const line of section.split('\n').slice(1).map((l) => l.trimEnd())) {
+              if (line.startsWith('### ')) groups.push({ title: line, items: [] });
+              else if (isNone(line) || (/^(\s*[-*] |\s{2,}\S)/.test(line) && hasText(line))) groups.at(-1).items.push(line);
+            }
+            const items = groups.flatMap((g) => g.items);
+            if (items.length && items.every(isNone)) return core.info('Nothing to add.');
+            if (!items.length) groups[0].items.push(`- ${pr.title}`);
+
+            // The pull request always goes first under the links
+            const link = `[Pull request #${pr.number}](${pr.html_url})`;
+            let links = groups.find((g) => /^### +important links/i.test(g.title));
+            if (!links) groups.push(links = { title: '### Important Links:', items: [] });
+            links.items.unshift(`- ${link}`);
+
+            const notes = groups.map((g) => ({ ...g, items: g.items.filter((l) => !isNone(l)) })).filter((g) => g.items.length)
+              .map((g) => (g.title ? `${g.title}\n\n` : '') + g.items.join('\n')).join('\n\n');
+            const entry = `## ${pr.merged_at.slice(0, 10)}: ${pr.title}\n\n${notes}\n`;
 
             for (let i = 0; i < 3; i++) {
               let text = '# Changelog\n', sha;

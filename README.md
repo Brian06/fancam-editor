@@ -107,7 +107,7 @@ When it looks right, merge `staging` into `main` to publish it. Preview links ar
 
 ## Changelog and pull requests
 
-New pull requests start from [a template](.github/pull_request_template.md) with a **Changelog** section. When one is merged into `main`, [a GitHub Action](.github/workflows/changelog.yml) adds that section to [CHANGELOG.md](CHANGELOG.md). Write "None" there to skip it. Cloudflare doesn't build the changelog commit again.
+New pull requests start from [a template](.github/pull_request_template.md) with a **Changelog** section. When one is merged into `main`, [a GitHub Action](.github/workflows/changelog.yml) adds that section to [CHANGELOG.md](CHANGELOG.md). Empty sections are left out, and the PR link is added automatically. Write "- None" to skip the entry. Cloudflare doesn't build the changelog commit again.
 
 To reuse this in another project, copy both files. Nothing in them is specific to this one.
 
