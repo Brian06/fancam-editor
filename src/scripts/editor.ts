@@ -5,7 +5,7 @@ import { loadSettings, saveSettings, type Settings } from '../lib/settings';
 import { CaptionWriter } from './captions';
 import { doneSize, Exporter } from './exporter';
 import { getWarnings, keyFrameTimes, openVideo, thumbnails, VideoError, type OpenVideo } from '../lib/video-info';
-import { createMark, drawPartLabel, drawWatermark, fontString, FONTS, type Box, type FontId } from '../lib/watermark';
+import { createMark, drawPartLabel, drawWatermark, fontString, FONTS, type Align, type Box, type FontId } from '../lib/watermark';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -18,14 +18,23 @@ let shots: { time: number; canvas: HTMLCanvasElement | OffscreenCanvas }[] = [];
 let box: Box = { x: 0, y: 0, width: 0, height: 0 };
 
 // ---------- Opening a video
+/** Shows the import bar. Without a ratio it only says that something is happening. Null hides it. */
+function importing(text: string | null, ratio?: number) {
+  const bar = $<HTMLProgressElement>('[data-import-bar]'), label = $('[data-import-text]');
+  $('[data-import]').hidden = text === null;
+  if (text !== null && label.textContent !== text) label.textContent = text;
+  if (ratio === undefined) bar.removeAttribute('value'); else bar.value = ratio;
+}
+const onTouch = matchMedia('(pointer: coarse)').matches;
 async function load(file: File) {
   const mine = ++job, choose = $('[data-choose]'), problem = $('[data-problem]');
   problem.hidden = true;
   choose.textContent = 'Opening your video';
+  importing('Opening your video');
   try {
     const next = await openVideo(file);
     if (mine !== job) return next.input.dispose();
-    const nextKeys = next.info.canDecode ? await keyFrameTimes(next.track) : [];
+    const nextKeys = next.info.canDecode ? await keyFrameTimes(next.track, (t) => { if (mine === job) importing('Opening your video', Math.min(1, t / next.info.duration)); }) : [];
     if (mine !== job) return next.input.dispose();
     exporter.reset(); captions.clear();
     open?.input.dispose();
@@ -35,6 +44,7 @@ async function load(file: File) {
     video.src = url = URL.createObjectURL(file);
     frame.style.setProperty('--ratio', String(next.info.width / next.info.height));
     $('[data-welcome]').hidden = true; $('[data-work]').hidden = false;
+    scrollTo(0, 0); importing(null);
     showInfo(); layoutParts(); go('style'); drawOverlay();
     say('Video opened');
     if (next.info.canDecode) await loadShots(next, mine);
@@ -44,7 +54,7 @@ async function load(file: File) {
     problem.hidden = false;
     if (open) { $('[data-warn]').replaceChildren(notice("We couldn't open that file", problem.textContent)); $('[data-scroll]').scrollTop = 0; }
     if (!(error instanceof VideoError)) console.error(error);
-  } finally { if (mine === job) choose.textContent = 'Choose a video'; }
+  } finally { if (mine === job) { choose.textContent = 'Choose a video'; importing(null); } }
 }
 async function loadShots(current: OpenVideo, mine: number) {
   for await (const shot of thumbnails(current.track, current.info.duration, 24)) {
@@ -124,7 +134,20 @@ const playButton = $('[data-play]'), muteButton = $('[data-mute]');
 const showPlay = () => { playButton.setAttribute('aria-pressed', String(!video.paused)); playButton.setAttribute('aria-label', video.paused ? 'Play' : 'Pause'); };
 video.addEventListener('play', () => { showPlay(); tick(); });
 video.addEventListener('pause', showPlay);
-playButton.addEventListener('click', () => { if (video.paused) video.play().catch(() => say("The video couldn't start")); else video.pause(); });
+const play = () => { video.play().catch(() => say("The video couldn't start")); };
+const togglePlay = () => { if (video.paused) play(); else video.pause(); };
+playButton.addEventListener('click', togglePlay);
+video.addEventListener('click', togglePlay);
+// Fills the window instead of using real full screen, which on iPhone would hide the watermark
+const expandButton = $('[data-expand]');
+function expand(big: boolean) {
+  $('.stage').classList.toggle('big', big);
+  for (const s of ['.work > .bar', '.panel']) $(s).inert = big;
+  expandButton.setAttribute('aria-pressed', String(big)); expandButton.setAttribute('aria-label', big ? 'Make the video smaller' : 'Play the video bigger');
+  if (big) play();
+}
+expandButton.addEventListener('click', () => expand(expandButton.getAttribute('aria-pressed') !== 'true'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.stage').classList.contains('big')) { expand(false); expandButton.focus(); } });
 muteButton.addEventListener('click', () => { video.muted = !video.muted; muteButton.setAttribute('aria-pressed', String(video.muted)); muteButton.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute'); });
 
 // ---------- Watermark
@@ -167,16 +190,16 @@ function changed(looks = true) {
   saveSettings(settings);
   if (queued) return;
   queued = true;
-  // Keep a chosen place, such as lower right, when the watermark changes width
-  const spot = looks ? $('[data-spot][aria-pressed=true]')?.dataset.spot : undefined;
   requestAnimationFrame(() => {
     queued = false; drawOverlay();
-    if (spot) { settings.x = Math.max(0, spotX(Number(spot.split(',')[0]))); saveSettings(settings); drawOverlay(); }
     if (looks) drawLooks();
     showSpot(); drawJobs();
   });
 }
 const guide = (sel: string, side: 'left' | 'top', at: number | null) => { const g = $(sel); g.classList.toggle('on', at !== null); if (at !== null) g.style[side] = `${at * 100}%`; };
+const alignAt = (x: number): Align => (x < 0.5 ? 0 : x > 0.5 ? 1 : 0.5);
+function anchor(x: number) { settings.align = alignAt(x); settings.x = x; }
+/** Moves the left edge to `x` and the centre to `y`. */
 function moveTo(x: number, y: number, snap: boolean) {
   const w = box.width / frame.clientWidth, h = box.height / frame.clientHeight;
   let gx: number | null = null, gy: number | null = null;
@@ -184,7 +207,9 @@ function moveTo(x: number, y: number, snap: boolean) {
     for (const [target, line] of [[0.05, 0.05], [0.5 - w / 2, 0.5], [0.95 - w, 0.95]] as const) if (Math.abs(x - target) < 0.02) { x = target; gx = line; }
     for (const target of [0.2, 0.5, 0.75]) if (Math.abs(y - target) < 0.012) { y = target; gy = target; }
   }
-  settings.x = Math.max(0, Math.min(1 - w, x)); settings.y = Math.max(h / 2, Math.min(1 - h / 2, y));
+  // On a guide, keep the matching point of the watermark there even if its width changes
+  if (gx !== null) anchor(gx); else { settings.align = 0; settings.x = Math.max(0, Math.min(1 - w, x)); }
+  settings.y = Math.max(h / 2, Math.min(1 - h / 2, y));
   guide('[data-guide-x]', 'left', gx); guide('[data-guide-y]', 'top', gy);
   changed(false);
 }
@@ -202,10 +227,9 @@ grab.addEventListener('keydown', (e) => {
   const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
   if (d) { e.preventDefault(); const s = e.shiftKey ? 0.05 : 0.01; moveTo(box.x / frame.clientWidth + d[0] * s, settings.y + d[1] * s, false); }
 });
-const spotX = (x: number) => { const w = box.width / frame.clientWidth; return x === 0.5 ? 0.5 - w / 2 : x === 0.95 ? 0.95 - w : x; };
-$$('[data-spot]').forEach((b) => b.addEventListener('click', () => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; moveTo(spotX(x), y, false); say(`Watermark moved to ${b.getAttribute('aria-label')!.toLowerCase()}`); }));
+$$('[data-spot]').forEach((b) => b.addEventListener('click', () => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; anchor(x); settings.y = y; changed(false); say(`Watermark moved to ${b.getAttribute('aria-label')!.toLowerCase()}`); }));
 function showSpot() {
-  $$('[data-spot]').forEach((b) => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; b.setAttribute('aria-pressed', String(Math.abs(spotX(x) - settings.x) < 0.005 && Math.abs(y - settings.y) < 0.005)); });
+  $$('[data-spot]').forEach((b) => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; b.setAttribute('aria-pressed', String(settings.align === alignAt(x) && Math.abs(x - settings.x) < 0.005 && Math.abs(y - settings.y) < 0.005)); });
 }
 
 // ---------- Controls
@@ -249,8 +273,8 @@ $$('[data-tool]').forEach((b) => b.addEventListener('click', () => {
 // ---------- Export step
 const lookOf = (job: Job) => {
   if (job.kind !== 'mark') return '';
-  const { name, look, font, color, size, opacity, x, y } = settings;
-  return JSON.stringify([name, look, font, color, size, opacity, x, y, job.total > 1 ? settings.label : '']);
+  const { name, look, font, color, size, opacity, align, x, y } = settings;
+  return JSON.stringify([name, look, font, color, size, opacity, align, x, y, job.total > 1 ? settings.label : '']);
 };
 const exporter: Exporter = new Exporter({
   source: () => open!.file,
@@ -333,7 +357,7 @@ $('[data-panel=export]').addEventListener('click', (e) => {
   if (!j) return;
   const { status } = exporter.state(j);
   if (status === 'busy' || status === 'queued') exporter.cancel(j);
-  else if (status === 'ready' || (status === 'saved' && !exporter.usesFolder)) void exporter.save(j);
+  else if (status === 'ready' || (status === 'saved' && !exporter.usesFolder)) void exporter.save([j]);
   else if (canStart()) exporter.add([j]).catch(() => showProblem("We couldn't open that folder. Choose another one."));
 });
 $('[data-folder-change]').addEventListener('click', () => { exporter.chooseFolder().then(drawJobs, () => showProblem("We couldn't open that folder. Choose another one.")); });
@@ -341,9 +365,11 @@ const waiting = () => jobs.filter((j) => ['idle', 'stale', 'failed'].includes(ex
 
 // ---------- Steps
 function drawNext() {
-  const n = waiting().length, busy = step === 'export' && exporter.running;
-  $('[data-next-text]').textContent = step === 'style' ? 'Continue to export' : step === 'captions' ? (captions.busy ? 'Writing your captions' : captions.done ? 'Write again' : 'Write captions') : busy ? 'Cancel all' : n ? `Prepare ${n === 1 ? '1 file' : `all ${n} files`}` : 'Continue to captions';
-  $('[data-next] svg').toggleAttribute('hidden', busy || step === 'captions' || (step === 'export' && n > 0));
+  const n = waiting().length, busy = step === 'export' && exporter.running, save = step === 'export' && !n ? exporter.toSave(jobs).length : 0;
+  $('[data-keep]').hidden = !(busy && onTouch);
+  $('[data-save-help]').hidden = !(exporter.shares && jobs.some((j) => j.how !== 'original' && ['ready', 'saved'].includes(exporter.state(j).status)));
+  $('[data-next-text]').textContent = step === 'style' ? 'Continue to export' : step === 'captions' ? (captions.busy ? 'Writing your captions' : captions.done ? 'Write again' : 'Write captions') : busy ? 'Cancel all' : n ? `Prepare ${n === 1 ? '1 file' : `all ${n} files`}` : save ? `Save ${save === 1 ? '1 file' : `${save} files`}` : 'Continue to captions';
+  $('[data-next] svg').toggleAttribute('hidden', busy || step === 'captions' || (step === 'export' && (n > 0 || save > 0)));
   $('[data-next]').classList.toggle('quiet', busy);
   $('[data-next]').classList.toggle('writing', step === 'captions' && captions.busy);
   $('[data-next]').setAttribute('aria-disabled', String(step === 'captions' && captions.busy));
@@ -363,12 +389,17 @@ $('[data-next]').addEventListener('click', () => {
   if (step === 'captions') return void captions.write();
   if (exporter.running) return exporter.cancel();
   const list = waiting();
-  if (!list.length) return go('captions');
+  if (!list.length) { const done = exporter.toSave(jobs); return done.length ? void exporter.save(done) : go('captions'); }
   if (canStart()) exporter.add(list).catch(() => showProblem("We couldn't open that folder. Choose another one."));
 });
 
 // ---------- Files, theme, start
-$$<HTMLInputElement>('[data-file]').forEach((i) => i.addEventListener('change', () => { const f = i.files?.[0]; i.value = ''; if (f) void load(f); }));
+$$<HTMLInputElement>('[data-file]').forEach((i) => {
+  // A phone copies the video before the page hears about it, and doesn't say how far along it is
+  i.addEventListener('click', () => { if (onTouch) importing('Waiting for your video. Your phone makes a copy first, so a long one can take a few minutes. Keep this page open.'); });
+  i.addEventListener('cancel', () => importing(null));
+  i.addEventListener('change', () => { const f = i.files?.[0]; i.value = ''; if (f) void load(f); else importing(null); });
+});
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('over'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); const f = e.dataTransfer?.files[0]; if (f) void load(f); });

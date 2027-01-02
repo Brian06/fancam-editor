@@ -8,6 +8,7 @@ Add your name to a concert video and get the right files for Instagram, TikTok a
 
 - 4 looks (Shadow, Outline, Sticker, Tape), 3 fonts, any color, adjustable size and opacity
 - Drag it, move it with the arrow keys, or pick one of 9 spots
+- A bigger view plays the video almost full screen with your watermark on it
 - Overlays show where Instagram, YouTube and TikTok put their own controls
 
 **Export**
@@ -37,7 +38,9 @@ A title, description and 5 hashtags, in Spanish, English or both, written by Goo
 
 ## Browser support
 
-Use a recent Chrome or Edge on a computer for the best results. Safari on a Mac may also work. Browsers without a folder picker prepare each file first, then you save it with a button.
+Use a recent Chrome or Edge on a computer for the best results. Safari on a Mac may also work. Browsers without a folder picker prepare each file first, then you save it with a button. On phones that button opens the share sheet, where you can save to your photos. Files over 300 MB are downloaded instead.
+
+On iPhone, picking from Photos can be slow because iOS copies and may convert the video before the page receives it. Picking from Files is usually faster. Private tabs may not be able to store exported files.
 
 ## Getting started
 
@@ -102,6 +105,14 @@ git push -u origin staging
 
 When it looks right, merge `staging` into `main` to publish it. Preview links are public to anyone who has them, but search engines are told not to index them. To limit access, turn on the access policy in the project's general settings. Staging shares the Gemini request limit with production if both use the same key.
 
+## Changelog, releases and pull requests
+
+New pull requests start from a template with a **Changelog** section. When one is merged into `main`, [a GitHub Action](.github/workflows/changelog.yml) adds that section to [CHANGELOG.md](CHANGELOG.md) and creates a [release](https://github.com/Brian06/fancam-editor/releases) with the same notes. Empty sections are left out, and the PR link is added automatically. Write "- None" to skip the entry. Cloudflare doesn't build the changelog commit again.
+
+Pull requests also run the type check, tests and build.
+
+The template and the actions are shared by several projects and live in [Brian06/.github](https://github.com/Brian06/.github), which explains how to use them elsewhere.
+
 ## Commands
 
 | Command | What it does |
@@ -109,18 +120,18 @@ When it looks right, merge `staging` into `main` to publish it. Preview links ar
 | `pnpm dev` | Start the dev server, including the captions endpoint |
 | `pnpm build` | Build the site into `dist/` |
 | `pnpm preview` | Preview the built site (captions don't work here) |
-| `pnpm test` | Run the caption tests |
+| `pnpm test` | Run the unit tests |
 
 ## Project layout
 
 ```
 functions/api/   Cloudflare Pages endpoint for captions
 src/components/  Welcome and editor screens
-src/lib/         Video info, watermark, splitting, quality and caption rules
+src/lib/         Default settings, video info, watermark, splitting, quality and caption rules
 src/scripts/     Browser code for the editor, export queue and captions
 src/server/      Caption request handling and the Gemini client
 src/workers/     Video export in a Web Worker
-tests/           Caption tests
+tests/           Unit tests
 ```
 
 Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) and [Mediabunny](https://mediabunny.dev).

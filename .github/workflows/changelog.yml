@@ -1,0 +1,12 @@
+# Adds each merged pull request to CHANGELOG.md. The work is done by https://github.com/Brian06/.github
+name: Changelog
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  changelog:
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: Brian06/.github/.github/workflows/changelog.yml@main

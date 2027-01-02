@@ -59,3 +59,12 @@ export function fileName(source: string, job: Job): string {
   const piece = job.total > 1 ? `part${job.part.index}of${job.total}` : job.name.toLowerCase().replace(' video', '').replace(' ', '-').replace(':', 'm');
   return [base, job.app === 'social' ? 'instagram-tiktok' : job.app, piece, job.kind === 'mark' ? 'watermark' : 'clean'].join('_') + '.mp4';
 }
+
+/** Sharing may load whole files into memory, so a phone only gets this much at once. A cautious guess, not a documented limit. */
+export const MAX_SHARE = 300e6;
+/** How many of these files, in order, to save with one tap. Always at least one. */
+export function shareCount(sizes: number[]): number {
+  let total = 0;
+  const over = sizes.findIndex((size) => (total += size) > MAX_SHARE);
+  return over < 0 ? sizes.length : Math.max(1, over);
+}

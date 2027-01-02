@@ -3,7 +3,8 @@ import { Moon, Sun, Upload } from '@lucide/astro';
 import { arena } from '../lib/arena';
 import Brand from './Brand.astro';
 ---
-<main class="welcome" data-welcome>
+<main data-welcome>
+<div class="welcome">
   <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Illustration of a concert seen from the crowd, with a sea of lightsticks and a sample watermark, @youraccount, on the big screen" set:html={arena()} />
   <div class="bar"><Brand /><button type="button" class="btn btn-icon on-art" data-theme aria-label="Switch between light and dark"><Moon size={20} class="only-light" aria-hidden="true" /><Sun size={20} class="only-dark" aria-hidden="true" /></button></div>
   <div class="sheet">
@@ -17,4 +18,24 @@ import Brand from './Brand.astro';
     <p class="problem" role="alert" data-problem hidden></p>
     <p class="private">Your video stays on this device. Nothing is uploaded.</p>
   </div>
+</div>
+<div class="about">
+  <section aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <ol class="how">
+      <li><h3>Sign it</h3><p>Pick a look, color and place for your name, and check that the app's buttons won't cover it.</p></li>
+      <li><h3>Get your files</h3><p>Make one file for Instagram and TikTok, and parts or a full video for YouTube. Each can come with or without your name.</p></li>
+      <li><h3>Write the caption</h3><p>Type the artist, song and place, and AI suggests a title, description and hashtags in Spanish or English.</p></li>
+    </ol>
+  </section>
+  <section aria-labelledby="why">
+    <h2 id="why">Why we cut videos this way</h2>
+    <div class="reasons">
+      <div><h3>59 seconds for YouTube</h3><p>Shorts can last up to 3 minutes, but YouTube blocks any Short over one minute that has an active copyright claim. Concert videos often get one because of the music. Parts of 59 seconds avoid that rule, though they can still get a claim. You can also choose equal parts or the full video.</p><p><a href="https://support.google.com/youtube/answer/15424877">YouTube's rules for longer Shorts</a></p></div>
+      <div><h3>2:59 for Instagram and TikTok</h3><p>Every TikTok account can post videos of 3 minutes, but only some can post longer ones. We stay one second under, so the same file works on both apps. If your video is longer, you choose whether to cut the beginning or the end.</p><p><a href="https://developers.tiktok.com/doc/content-posting-api-media-requirements">TikTok's video limits</a></p></div>
+      <div><h3>Picture quality</h3><p>YouTube files keep the size you filmed in. Instagram and TikTok files are made in up to 1080p. YouTube files without a watermark are exact copies, so they lose no quality.</p></div>
+      <div><h3>Opening videos on a phone</h3><p>When you pick from your photos, the phone makes a copy before we can open it. That can take minutes for a long video. On iPhone, it's often faster to save the video to Files first and choose it from there, which also keeps the original quality.</p></div>
+    </div>
+  </section>
+</div>
 </main>

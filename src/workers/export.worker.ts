@@ -9,9 +9,9 @@ export interface ExportRequest {
   type: 'start'; file: File; start: number; end: number; copy: boolean; plan: Plan; fps: number;
   /** Watermark layer at output size, already drawn by the shared draw function */
   layer?: ImageBitmap;
-  target: FileSystemFileHandle;
-  /** True for the browser's private storage, which supports fast direct writes */
-  privateStorage: boolean;
+  /** A file in the person's folder, or a path in the browser's private storage. The worker opens private files itself:
+   *  they support fast direct writes, and some browsers can't send a file handle to a worker. */
+  target: FileSystemFileHandle | { folder: string; name: string };
 }
 export type ExportMessage = { type: 'progress'; ratio: number } | { type: 'done' } | { type: 'cancelled' } | { type: 'error'; name: string; message: string };
 
@@ -27,12 +27,14 @@ interface WorkerFileHandle extends FileSystemFileHandle {
   createSyncAccessHandle(): Promise<{ write(data: Uint8Array<ArrayBuffer>, o: { at: number }): number; truncate(size: number): void; flush(): void; close(): void }>;
 }
 interface Destination { stream: WritableStream<StreamTargetChunk>; discard: () => Promise<void> }
-async function openTarget(handle: FileSystemFileHandle, direct: boolean): Promise<Destination> {
-  if (!direct) {
-    const file = await handle.createWritable();
+async function openTarget(target: ExportRequest['target']): Promise<Destination> {
+  if ('createWritable' in target) {
+    const file = await target.createWritable();
     // Wrapped so a cancelled export never replaces the file with a half-written one
     return { stream: new WritableStream({ write: (c) => file.write(c as unknown as WriteParams), close: () => file.close(), abort: () => file.abort() }), discard: () => file.abort().catch(() => {}) };
   }
+  const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle(target.folder);
+  const handle = await folder.getFileHandle(target.name);
   const access = await (handle as WorkerFileHandle).createSyncAccessHandle();
   access.truncate(0);
   let isOpen = true;
@@ -64,7 +66,7 @@ async function run(r: ExportRequest) {
   if (!frames) throw new Error('No frames in range');
   check();
 
-  const destination = await openTarget(r.target, r.privateStorage);
+  const destination = await openTarget(r.target);
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'reserve' }), target: new StreamTarget(destination.stream, { chunked: true, chunkSize: 8 * 2 ** 20 }) });
   try {
     const sound = audio ? await planAudio(audio, first, r.end) : null;

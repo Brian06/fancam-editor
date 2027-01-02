@@ -1,6 +1,6 @@
 ---
 import { LIMITS } from '../lib/captions';
-import { ArrowRight, FolderOpen, Moon, Pause, Play, Sun, TriangleAlert, Volume2, VolumeX } from '@lucide/astro';
+import { ArrowRight, FolderOpen, Maximize2, Minimize2, Moon, Pause, Play, Sun, TriangleAlert, Volume2, VolumeX } from '@lucide/astro';
 import Brand from './Brand.astro';
 const looks = [['shadow', 'Shadow'], ['outline', 'Outline'], ['sticker', 'Sticker'], ['tape', 'Tape']];
 const colors = [['#ffffff', 'White'], ['#ffc4de', 'Blush'], ['#b9c8ff', 'Sky'], ['#ffe66b', 'Yellow']];
@@ -22,6 +22,7 @@ const box = ([l, t, w, h]: number[]) => `left:${l}%;top:${t}%;width:${w}%;height
       {Object.entries(ghosts).map(([id, [col, cap]]) => <div class="ghost" data-ghost={id} hidden aria-hidden="true"><div class="col" style={box(col!)}><i></i><i></i><i></i><i></i></div><div class="cap" style={box(cap!)}><i></i><i></i><i></i></div></div>)}
       <i class="guide guide-x" data-guide-x></i><i class="guide guide-y" data-guide-y></i>
       <button type="button" class="grab" data-grab aria-label="Watermark. Drag it, or use the arrow keys to move it."></button>
+      <button type="button" class="round expand" data-expand aria-label="Play the video bigger" aria-pressed="false"><Maximize2 size={20} class="main" aria-hidden="true" /><Minimize2 size={20} class="alt" aria-hidden="true" /></button>
     </div></div>
     <div class="side">
       <div class="transport">
@@ -73,6 +74,7 @@ const box = ([l, t, w, h]: number[]) => `left:${l}%;top:${t}%;width:${w}%;height
             {id === 'youtube' && <Fragment><div data-label-row><p class="label">Part number on the video</p><div class="seg" role="group" aria-label="Part number on the video"><label><input type="radio" class="hit" name="label" value="off" />Off</label><label><input type="radio" class="hit" name="label" value="Part" />Part 1/5</label><label><input type="radio" class="hit" name="label" value="Parte" /><span lang="es">Parte 1/5</span></label></div></div>
             <p class="why">Shorts over a minute are blocked if they get a Content ID claim. Shorter parts can still get one.</p></Fragment>}
           </section>))}
+        <p class="why save-help" data-save-help hidden>Tap <strong>Save</strong>, then <strong>Save Video</strong> to add it to your photos. Very large files go to your downloads in the Files app instead.</p>
         <p class="folder" data-folder-row hidden><span>Saving to <strong data-folder></strong></span><button type="button" class="btn" data-folder-change>Change</button></p>
       </div>
       <div data-panel="captions" hidden>
@@ -84,7 +86,7 @@ const box = ([l, t, w, h]: number[]) => `left:${l}%;top:${t}%;width:${w}%;height
           <label class="sm:col-span-2"><span class="label">Anything else</span><textarea class="text" rows="2" data-fact="notes" maxlength={LIMITS.notes}></textarea></label>
           <fieldset class="sm:col-span-2"><legend class="label">Write in</legend><div class="seg">{[['es', 'Spanish'], ['en', 'English'], ['both', 'Both']].map(([id, t]) => <label><input type="radio" class="hit" name="captionLanguage" value={id} />{t}</label>)}</div></fieldset>
         </div>
-        <div data-human></div>
+        <div data-human class="human"></div>
         <p class="why mt-4">Only this text goes to Google Gemini, which may use it to improve its products. Cloudflare checks that you're not a bot. Your video stays here.</p>
         <div class="results" data-results></div>
         <template data-caption-card>
@@ -98,7 +100,8 @@ const box = ([l, t, w, h]: number[]) => `left:${l}%;top:${t}%;width:${w}%;height
         </template>
       </div>
     </div>
-    <div class="foot"><p data-soon role="status" hidden></p><button type="button" class="btn btn-main w-full" data-next><span data-next-text></span><ArrowRight size={22} aria-hidden="true" /></button></div>
+    <div class="foot"><p data-keep hidden>Keep this page open and your screen on until it's done.</p><p data-soon role="status" hidden></p><button type="button" class="btn btn-main w-full" data-next><span data-next-text></span><ArrowRight size={22} aria-hidden="true" /></button></div>
   </section>
 </main>
+<div class="import" data-import hidden><p role="status" data-import-text></p><progress data-import-bar aria-label="Opening your video"></progress></div>
 <p class="sr-only" aria-live="polite" data-live></p>
