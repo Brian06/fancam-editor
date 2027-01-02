@@ -44,9 +44,11 @@ jobs:
 
             const body = (pr.body ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '');
             const section = body.split(/^## +/m).find((part) => /^changelog *$/im.test(part.split('\n')[0])) ?? '';
-            const lines = section.split('\n').slice(1).map((l) => l.trimEnd()).filter((l) => /[^\s*-]/.test(l));
-            if (lines.length === 1 && /^[-*\s]*(none|n\/a)\.?$/i.test(lines[0])) return core.info('Nothing to add.');
-            const notes = lines.length ? lines.join('\n') : `- ${pr.title}`;
+            const written = section.split('\n').slice(1).map((l) => l.trimEnd()).filter((l) => /[^\s*-]/.test(l));
+            if (/^[-*\s]*(none|n\/a)\.?$/i.test(written[0] ?? '')) return core.info('Nothing to add.');
+            // Only lists and subheadings, so signatures and other text at the end stay out
+            const lines = written.filter((l) => /^(\s*[-*] |\s{2,}\S|### )/.test(l));
+            const notes = lines.some((l) => !l.startsWith('#')) ? lines.join('\n') : `- ${pr.title}`;
             const link = `[#${pr.number}](${pr.html_url})`;
             const entry = `## ${pr.merged_at.slice(0, 10)}: ${pr.title} (${link})\n\n${notes}\n`;
 
