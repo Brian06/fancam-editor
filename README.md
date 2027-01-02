@@ -105,9 +105,9 @@ git push -u origin staging
 
 When it looks right, merge `staging` into `main` to publish it. Preview links are public to anyone who has them, but search engines are told not to index them. To limit access, turn on the access policy in the project's general settings. Staging shares the Gemini request limit with production if both use the same key.
 
-## Changelog, releases and pull requests
+## Releases and pull requests
 
-New pull requests start from a template with a **Changelog** section. When one is merged into `main`, [a GitHub Action](.github/workflows/changelog.yml) adds that section to [CHANGELOG.md](CHANGELOG.md) and creates a [release](https://github.com/Brian06/fancam-editor/releases) with the same notes. Empty sections are left out, and the PR link is added automatically. Write "- None" to skip the entry. Cloudflare doesn't build the changelog commit again.
+New pull requests start from a template with a **Changelog** section. When one is merged into `main`, [a GitHub Action](.github/workflows/release.yml) creates a [release](https://github.com/Brian06/fancam-editor/releases) with those notes. Empty sections are left out, and the PR link is added automatically. Write "- None" to skip the release.
 
 Pull requests also run the type check, tests and build.
 
