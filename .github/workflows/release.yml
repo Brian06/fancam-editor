@@ -1,0 +1,13 @@
+# Creates a release for each merged pull request. The work is done by https://github.com/Brian06/.github
+name: Release
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  release:
+    name: Release
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: Brian06/.github/.github/workflows/release.yml@main

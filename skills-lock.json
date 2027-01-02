@@ -50,6 +50,13 @@
       "skillPath": "playwright-best-practices/SKILL.md",
       "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0"
     },
+    "ponytail": {
+      "source": "DietrichGebert/ponytail",
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "sourceType": "github",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b"
+    },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
       "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
@@ -84,6 +91,13 @@
       "sourceType": "github",
       "skillPath": "skills/vitest/SKILL.md",
       "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d"
+    },
+    "work-on-issue": {
+      "source": "Brian06/.github",
+      "commit": "69bcf1c866a626446b93ca44538d3fa09a90c810",
+      "sourceType": "github",
+      "skillPath": "skills/work-on-issue/SKILL.md",
+      "computedHash": "137c0f3a8fa1905eac1a27109a5d1c79cfc1ff1877bc3e3f7f6f1066615efb26"
     }
   }
 }
