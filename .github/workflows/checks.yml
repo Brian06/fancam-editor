@@ -6,4 +6,4 @@ jobs:
   checks:
     permissions:
       contents: read
-    uses: Brian06/.github/.github/workflows/checks.yml@add-checks
+    uses: Brian06/.github/.github/workflows/checks.yml@main
