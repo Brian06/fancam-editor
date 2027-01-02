@@ -1,4 +1,4 @@
-.app { block-size: 100dvh; display: grid; min-inline-size: 0; }
+.app { block-size: 100dvh; display: grid; min-inline-size: 0; } .app:has(> [data-work][hidden]) { block-size: auto; }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bar > div { display: flex; gap: 8px; }
@@ -15,6 +15,26 @@
 .drop:hover, .over .drop { background: var(--fill-2); } .over .drop { border: 3px solid var(--pink); }
 .sheet .private { color: var(--soft); font-size: 1rem; }
 .problem { padding: 14px 16px; border-radius: var(--radius-m); background: light-dark(#ffe3ef, #4a1440); font-weight: 550; }
+
+.about { display: grid; gap: 56px; padding: 48px 24px 64px; background: var(--surface); }
+.about > section { inline-size: 100%; max-inline-size: 1120px; margin-inline: auto; }
+.about h2 { font-size: clamp(1.5rem, 2.6vw, 2.25rem); margin-block-end: 24px; } .about h3 { font-size: 1.125rem; margin-block-end: 8px; }
+.about p { max-inline-size: 62ch; } .about p + p { margin-block-start: 10px; }
+.about a { display: inline-block; padding-block: 10px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.how, .reasons { display: grid; gap: 28px 40px; }
+.how { counter-reset: step; } .how li { counter-increment: step; display: grid; grid-template: minmax(40px, auto) auto / 40px 1fr; align-content: start; gap: 4px 14px; }
+.how li::before { content: counter(step); display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 50%; background: var(--pink); color: var(--night); font: 650 1rem var(--font-display); }
+.how h3 { align-self: center; margin: 0; } .how p { grid-column: 2; }
+
+/* Opening a video */
+.import { position: fixed; z-index: 10; inset-inline: 16px; inset-block-end: max(16px, env(safe-area-inset-bottom)); display: grid; gap: 12px; max-inline-size: 480px; margin-inline: auto; padding: 18px 20px; border-radius: 24px; background: var(--ink); color: var(--surface); font-weight: 550; box-shadow: 0 12px 40px #050a3a73; }
+.import progress { appearance: none; display: block; inline-size: 100%; block-size: 10px; border: 0 solid; border-radius: 5px; overflow: clip; background: color-mix(in srgb, var(--surface) 28%, transparent); container-type: inline-size; --slide: 1.5s; }
+.import progress:indeterminate { --run: import-slide var(--slide) infinite linear; }
+.import progress::-webkit-progress-bar { background: transparent; }
+.import progress::-webkit-progress-value { background: var(--pink); border-radius: 5px; animation: var(--run, none); }
+.import progress::-moz-progress-bar { background: var(--pink); border-radius: 5px; animation: var(--run, none); }
+@media (prefers-reduced-motion: reduce) { .import progress { --slide: 10s; } }
+@keyframes import-slide { from, to { inline-size: 30%; margin-right: auto; } from { translate: -100%; } to { translate: 100cqi; } }
 
 /* Editor */
 .work { display: grid; grid-template-rows: auto 41dvh minmax(0, 1fr); background: var(--surface); min-block-size: 0; }
@@ -118,6 +138,7 @@
 .sticks i::before { content: ''; position: absolute; left: 50%; top: -9px; inline-size: 13px; block-size: 13px; border-radius: 50%; background: inherit; translate: -50%; }
 .sticks .on { background: var(--lit); } .sticks .now { background: var(--pink); animation: wave .7s ease-in-out infinite alternate; }
 @keyframes wave { from { rotate: -14deg; } to { rotate: 14deg; } }
+.save-help { margin-block-start: 16px; }
 .folder { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-start: 16px; }
 
 /* Captions */
@@ -136,6 +157,7 @@
   .look canvas { aspect-ratio: 1.25; }
   .apps { grid-template-columns: 1fr 1fr; }
   .transport .slide { display: block; } .transport [data-total] { display: inline; }
+  .about { padding: 72px 32px 88px; gap: 72px; } .how { grid-template-columns: repeat(3, 1fr); } .reasons { grid-template-columns: 1fr 1fr; }
   .welcome { padding: 24px 32px 32px; } .sheet { max-inline-size: 560px; padding: 40px; gap: 20px; } .drop { min-block-size: 200px; }
 }
 @media (min-width: 1024px) {

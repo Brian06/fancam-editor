@@ -37,7 +37,9 @@ A title, description and 5 hashtags, in Spanish, English or both, written by Goo
 
 ## Browser support
 
-Use a recent Chrome or Edge on a computer for the best results. Safari on a Mac may also work. Browsers without a folder picker prepare each file first, then you save it with a button.
+Use a recent Chrome or Edge on a computer for the best results. Safari on a Mac may also work. Browsers without a folder picker prepare each file first, then you save it with a button. On phones that button opens the share sheet, where you can save to your photos. Files over 300 MB are downloaded instead.
+
+On iPhone, picking from Photos can be slow because iOS copies and may convert the video before the page receives it. Picking from Files is usually faster. Private tabs may not be able to store exported files.
 
 ## Getting started
 
@@ -109,7 +111,7 @@ When it looks right, merge `staging` into `main` to publish it. Preview links ar
 | `pnpm dev` | Start the dev server, including the captions endpoint |
 | `pnpm build` | Build the site into `dist/` |
 | `pnpm preview` | Preview the built site (captions don't work here) |
-| `pnpm test` | Run the caption tests |
+| `pnpm test` | Run the unit tests |
 
 ## Project layout
 
@@ -120,7 +122,7 @@ src/lib/         Video info, watermark, splitting, quality and caption rules
 src/scripts/     Browser code for the editor, export queue and captions
 src/server/      Caption request handling and the Gemini client
 src/workers/     Video export in a Web Worker
-tests/           Caption tests
+tests/           Unit tests
 ```
 
 Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) and [Mediabunny](https://mediabunny.dev).

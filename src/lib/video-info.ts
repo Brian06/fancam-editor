@@ -63,8 +63,8 @@ export async function* thumbnails(track: InputVideoTrack, duration: number, coun
 }
 
 /** Times of every key frame, the only places an exact copy can be cut. */
-export async function keyFrameTimes(track: InputVideoTrack): Promise<number[]> {
+export async function keyFrameTimes(track: InputVideoTrack, onTime?: (seconds: number) => void): Promise<number[]> {
   const sink = new EncodedPacketSink(track), times: number[] = [];
-  for (let p = await sink.getFirstKeyPacket({ metadataOnly: true }); p; p = await sink.getNextKeyPacket(p, { metadataOnly: true })) times.push(p.timestamp);
+  for (let p = await sink.getFirstKeyPacket({ metadataOnly: true }); p; p = await sink.getNextKeyPacket(p, { metadataOnly: true })) { times.push(p.timestamp); onTime?.(p.timestamp); }
   return times;
 }
