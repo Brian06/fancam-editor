@@ -1,0 +1,2 @@
+# Refuse package versions published less than a day ago (1440 minutes)
+minimumReleaseAge: 1440
