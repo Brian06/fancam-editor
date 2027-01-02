@@ -85,7 +85,7 @@ const box = ([l, t, w, h]: number[]) => `left:${l}%;top:${t}%;width:${w}%;height
           <label class="sm:col-span-2"><span class="label">Anything else</span><textarea class="text" rows="2" data-fact="notes" maxlength={LIMITS.notes}></textarea></label>
           <fieldset class="sm:col-span-2"><legend class="label">Write in</legend><div class="seg">{[['es', 'Spanish'], ['en', 'English'], ['both', 'Both']].map(([id, t]) => <label><input type="radio" class="hit" name="captionLanguage" value={id} />{t}</label>)}</div></fieldset>
         </div>
-        <div data-human></div>
+        <div data-human class="human"></div>
         <p class="why mt-4">Only this text goes to Google Gemini, which may use it to improve its products. Cloudflare checks that you're not a bot. Your video stays here.</p>
         <div class="results" data-results></div>
         <template data-caption-card>

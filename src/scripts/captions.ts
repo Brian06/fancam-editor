@@ -24,6 +24,7 @@ export class CaptionWriter {
   private widget: string | null = null;
   private script: Promise<void> | null = null;
   private token: { resolve: (t: string) => void; reject: (e: Error) => void } | null = null;
+  private asked = () => {};
   constructor(private hooks: Hooks) {}
   get done() { return $('[data-results]').childElementCount > 0; }
 
@@ -68,11 +69,23 @@ export class CaptionWriter {
   private async check(): Promise<string> {
     await this.loadScript();
     const api = window.turnstile!;
-    const token = new Promise<string>((resolve, reject) => { this.token = { resolve, reject }; setTimeout(() => reject(new Error('Bot check timed out')), 60_000); });
+    const token = new Promise<string>((resolve, reject) => {
+      this.token = { resolve, reject };
+      const giveUp = () => reject(new Error('Bot check timed out'));
+      let timer = setTimeout(giveUp, 60_000);
+      // Ticking the box takes a person longer, so start the clock again
+      this.asked = () => { clearTimeout(timer); timer = setTimeout(giveUp, 180_000); };
+    });
     if (this.widget) api.reset(this.widget);
     else this.widget = api.render($('[data-human]'), {
       sitekey: SITE_KEY, execution: 'execute', appearance: 'interaction-only', theme: document.documentElement.dataset.theme ?? 'auto',
       callback: (t: string) => this.token?.resolve(t), 'error-callback': () => { this.token?.reject(new Error('Bot check failed')); return true; },
+      // Sometimes people have to tick a box, which could be out of view
+      'before-interactive-callback': () => {
+        this.asked(); this.hooks.problem('Tick the box to show you\'re a person.'); this.hooks.say('Tick the box to show you\'re a person');
+        $('[data-human]').scrollIntoView({ block: 'center' });
+      },
+      'after-interactive-callback': () => this.hooks.problem(''),
     });
     api.execute(this.widget);
     return token;

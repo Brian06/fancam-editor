@@ -142,6 +142,7 @@
 .folder { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-start: 16px; }
 
 /* Captions */
+.human { margin-block-start: 16px; }
 .results:not(:empty) { margin-block-start: 24px; scroll-margin-block-start: 8px; }
 .out .text { background: var(--surface); } .out .btn { background: var(--surface); } .out .btn:hover { background: var(--fill-2); }
 .cap-field { display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: end; gap: 8px; } .cap-field textarea { display: block; field-sizing: content; }
