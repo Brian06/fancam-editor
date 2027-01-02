@@ -8,6 +8,7 @@ Add your name to a concert video and get the right files for Instagram, TikTok a
 
 - 4 looks (Shadow, Outline, Sticker, Tape), 3 fonts, any color, adjustable size and opacity
 - Drag it, move it with the arrow keys, or pick one of 9 spots
+- A bigger view plays the video almost full screen with your watermark on it
 - Overlays show where Instagram, YouTube and TikTok put their own controls
 
 **Export**
@@ -104,6 +105,12 @@ git push -u origin staging
 
 When it looks right, merge `staging` into `main` to publish it. Preview links are public to anyone who has them, but search engines are told not to index them. To limit access, turn on the access policy in the project's general settings. Staging shares the Gemini request limit with production if both use the same key.
 
+## Changelog and pull requests
+
+New pull requests start from [a template](.github/pull_request_template.md) with a **Changelog** section. When one is merged into `main`, [a GitHub Action](.github/workflows/changelog.yml) adds that section to [CHANGELOG.md](CHANGELOG.md). Write "None" there to skip it. Cloudflare doesn't build the changelog commit again.
+
+To reuse this in another project, copy both files. Nothing in them is specific to this one.
+
 ## Commands
 
 | Command | What it does |
@@ -118,7 +125,7 @@ When it looks right, merge `staging` into `main` to publish it. Preview links ar
 ```
 functions/api/   Cloudflare Pages endpoint for captions
 src/components/  Welcome and editor screens
-src/lib/         Video info, watermark, splitting, quality and caption rules
+src/lib/         Default settings, video info, watermark, splitting, quality and caption rules
 src/scripts/     Browser code for the editor, export queue and captions
 src/server/      Caption request handling and the Gemini client
 src/workers/     Video export in a Web Worker

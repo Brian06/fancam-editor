@@ -5,7 +5,7 @@ import { loadSettings, saveSettings, type Settings } from '../lib/settings';
 import { CaptionWriter } from './captions';
 import { doneSize, Exporter } from './exporter';
 import { getWarnings, keyFrameTimes, openVideo, thumbnails, VideoError, type OpenVideo } from '../lib/video-info';
-import { createMark, drawPartLabel, drawWatermark, fontString, FONTS, type Box, type FontId } from '../lib/watermark';
+import { createMark, drawPartLabel, drawWatermark, fontString, FONTS, type Align, type Box, type FontId } from '../lib/watermark';
 
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -134,7 +134,20 @@ const playButton = $('[data-play]'), muteButton = $('[data-mute]');
 const showPlay = () => { playButton.setAttribute('aria-pressed', String(!video.paused)); playButton.setAttribute('aria-label', video.paused ? 'Play' : 'Pause'); };
 video.addEventListener('play', () => { showPlay(); tick(); });
 video.addEventListener('pause', showPlay);
-playButton.addEventListener('click', () => { if (video.paused) video.play().catch(() => say("The video couldn't start")); else video.pause(); });
+const play = () => { video.play().catch(() => say("The video couldn't start")); };
+const togglePlay = () => { if (video.paused) play(); else video.pause(); };
+playButton.addEventListener('click', togglePlay);
+video.addEventListener('click', togglePlay);
+// Fills the window instead of using real full screen, which on iPhone would hide the watermark
+const expandButton = $('[data-expand]');
+function expand(big: boolean) {
+  $('.stage').classList.toggle('big', big);
+  for (const s of ['.work > .bar', '.panel']) $(s).inert = big;
+  expandButton.setAttribute('aria-pressed', String(big)); expandButton.setAttribute('aria-label', big ? 'Make the video smaller' : 'Play the video bigger');
+  if (big) play();
+}
+expandButton.addEventListener('click', () => expand(expandButton.getAttribute('aria-pressed') !== 'true'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.stage').classList.contains('big')) { expand(false); expandButton.focus(); } });
 muteButton.addEventListener('click', () => { video.muted = !video.muted; muteButton.setAttribute('aria-pressed', String(video.muted)); muteButton.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute'); });
 
 // ---------- Watermark
@@ -177,16 +190,16 @@ function changed(looks = true) {
   saveSettings(settings);
   if (queued) return;
   queued = true;
-  // Keep a chosen place, such as lower right, when the watermark changes width
-  const spot = looks ? $('[data-spot][aria-pressed=true]')?.dataset.spot : undefined;
   requestAnimationFrame(() => {
     queued = false; drawOverlay();
-    if (spot) { settings.x = Math.max(0, spotX(Number(spot.split(',')[0]))); saveSettings(settings); drawOverlay(); }
     if (looks) drawLooks();
     showSpot(); drawJobs();
   });
 }
 const guide = (sel: string, side: 'left' | 'top', at: number | null) => { const g = $(sel); g.classList.toggle('on', at !== null); if (at !== null) g.style[side] = `${at * 100}%`; };
+const alignAt = (x: number): Align => (x < 0.5 ? 0 : x > 0.5 ? 1 : 0.5);
+function anchor(x: number) { settings.align = alignAt(x); settings.x = x; }
+/** Moves the left edge to `x` and the centre to `y`. */
 function moveTo(x: number, y: number, snap: boolean) {
   const w = box.width / frame.clientWidth, h = box.height / frame.clientHeight;
   let gx: number | null = null, gy: number | null = null;
@@ -194,7 +207,9 @@ function moveTo(x: number, y: number, snap: boolean) {
     for (const [target, line] of [[0.05, 0.05], [0.5 - w / 2, 0.5], [0.95 - w, 0.95]] as const) if (Math.abs(x - target) < 0.02) { x = target; gx = line; }
     for (const target of [0.2, 0.5, 0.75]) if (Math.abs(y - target) < 0.012) { y = target; gy = target; }
   }
-  settings.x = Math.max(0, Math.min(1 - w, x)); settings.y = Math.max(h / 2, Math.min(1 - h / 2, y));
+  // On a guide, keep the matching point of the watermark there even if its width changes
+  if (gx !== null) anchor(gx); else { settings.align = 0; settings.x = Math.max(0, Math.min(1 - w, x)); }
+  settings.y = Math.max(h / 2, Math.min(1 - h / 2, y));
   guide('[data-guide-x]', 'left', gx); guide('[data-guide-y]', 'top', gy);
   changed(false);
 }
@@ -212,10 +227,9 @@ grab.addEventListener('keydown', (e) => {
   const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
   if (d) { e.preventDefault(); const s = e.shiftKey ? 0.05 : 0.01; moveTo(box.x / frame.clientWidth + d[0] * s, settings.y + d[1] * s, false); }
 });
-const spotX = (x: number) => { const w = box.width / frame.clientWidth; return x === 0.5 ? 0.5 - w / 2 : x === 0.95 ? 0.95 - w : x; };
-$$('[data-spot]').forEach((b) => b.addEventListener('click', () => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; moveTo(spotX(x), y, false); say(`Watermark moved to ${b.getAttribute('aria-label')!.toLowerCase()}`); }));
+$$('[data-spot]').forEach((b) => b.addEventListener('click', () => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; anchor(x); settings.y = y; changed(false); say(`Watermark moved to ${b.getAttribute('aria-label')!.toLowerCase()}`); }));
 function showSpot() {
-  $$('[data-spot]').forEach((b) => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; b.setAttribute('aria-pressed', String(Math.abs(spotX(x) - settings.x) < 0.005 && Math.abs(y - settings.y) < 0.005)); });
+  $$('[data-spot]').forEach((b) => { const [x, y] = b.dataset.spot!.split(',').map(Number) as [number, number]; b.setAttribute('aria-pressed', String(settings.align === alignAt(x) && Math.abs(x - settings.x) < 0.005 && Math.abs(y - settings.y) < 0.005)); });
 }
 
 // ---------- Controls
@@ -259,8 +273,8 @@ $$('[data-tool]').forEach((b) => b.addEventListener('click', () => {
 // ---------- Export step
 const lookOf = (job: Job) => {
   if (job.kind !== 'mark') return '';
-  const { name, look, font, color, size, opacity, x, y } = settings;
-  return JSON.stringify([name, look, font, color, size, opacity, x, y, job.total > 1 ? settings.label : '']);
+  const { name, look, font, color, size, opacity, align, x, y } = settings;
+  return JSON.stringify([name, look, font, color, size, opacity, align, x, y, job.total > 1 ? settings.label : '']);
 };
 const exporter: Exporter = new Exporter({
   source: () => open!.file,

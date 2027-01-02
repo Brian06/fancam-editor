@@ -61,6 +61,7 @@
 .transport [data-total] { display: none; }
 .transport .slide { --track: #fff; --rest: #ffffff59; grid-column: 1 / -1; display: none; }
 .alt { display: none; } [aria-pressed='true'] > .alt { display: block; } [aria-pressed='true'] > .main { display: none; }
+.expand { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; background: #050828a6; color: #fff; } .expand:hover { background: #050828; }
 
 /* Setlist: the current part opens up */
 .set { display: flex; flex-direction: column; gap: 6px; min-block-size: 0; overflow-y: auto; padding: 4px; margin: -4px; scrollbar-width: none; }
@@ -175,3 +176,9 @@
   .part-n { inline-size: 40px; block-size: 40px; font-size: 1.125rem; }
   .facts { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .9375rem; color: var(--stage-soft); }
 }
+
+/* Nearly full screen, to see how the video will look once it's posted */
+.stage.big { position: fixed; z-index: 5; inset: 0; margin: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+.big .side { position: absolute; inset-inline: 20px; inset-block-end: max(20px, env(safe-area-inset-bottom)); display: block; max-inline-size: 400px; margin-inline: auto; padding: 8px 12px 0; border-radius: 24px; background: #050828b3; }
+.big .set, .big .facts { display: none; }
+.big .transport .slide { display: block; } .big .transport [data-total] { display: inline; }

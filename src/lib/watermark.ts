@@ -7,6 +7,7 @@ export type Look = (typeof LOOKS)[number];
 export const FONTS = { figtree: 'Figtree Variable', unbounded: 'Unbounded Variable', caveat: 'Caveat Variable' } as const;
 export type FontId = keyof typeof FONTS;
 
+export type Align = 0 | 0.5 | 1;
 export interface WatermarkStyle {
   name: string;
   look: Look;
@@ -15,7 +16,9 @@ export interface WatermarkStyle {
   /** Text height as a share of the video's shorter side */
   size: number;
   opacity: number;
-  /** Left edge and vertical centre, as shares of the frame */
+  /** Which point of the watermark sits on `x`: 0 its left edge, 0.5 its centre, 1 its right edge */
+  align: Align;
+  /** Anchor and vertical centre, as shares of the frame */
   x: number;
   y: number;
 }
@@ -82,7 +85,7 @@ export function createMark(name: string, look: Look, font: FontId, color: string
 export function drawWatermark(ctx: Context, width: number, height: number, style: WatermarkStyle): Box {
   if (!style.name.trim()) return { x: 0, y: 0, width: 0, height: 0 };
   const mark = createMark(style.name, style.look, style.font, style.color, style.size * Math.min(width, height));
-  const x = Math.max(0, Math.min(width - mark.width, style.x * width));
+  const x = Math.max(0, Math.min(width - mark.width, style.x * width - style.align * mark.width));
   const y = Math.max(0, Math.min(height - mark.height, style.y * height - mark.height / 2));
   ctx.save();
   ctx.globalAlpha = style.opacity;
